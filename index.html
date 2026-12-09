@@ -38,6 +38,11 @@ h1{font-family:Fraunces,Georgia,serif}
   box-shadow:0 30px 80px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.07);
   backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
   animation:rise .9s var(--ease) both;
+  transition:max-width .4s var(--ease), padding .4s var(--ease);
+}
+.wizard.wide{
+  max-width:1120px;
+  padding:22px 22px 20px;
 }
 .wizard::before{
   content:"";position:absolute;inset:-1px;border-radius:29px;padding:1px;z-index:-1;
@@ -51,6 +56,7 @@ h1{font-family:Fraunces,Georgia,serif}
 
 /* ---------- stepper ---------- */
 .stepper{display:flex;align-items:center;margin-bottom:30px}
+.wizard.wide .stepper{margin-bottom:16px}
 .node{display:flex;flex-direction:column;align-items:center;gap:8px;flex:0 0 auto;min-width:58px}
 .dot{
   width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-size:1rem;
@@ -98,7 +104,7 @@ input:focus{border-color:var(--orange);box-shadow:0 0 0 4px rgba(221,81,23,.22);
   padding:14px 26px;border-radius:14px;border:none;font:inherit;font-weight:700;font-size:.97rem;cursor:pointer;
   transition:transform .25s var(--ease),box-shadow .25s,background .25s;color:#fff;
 }
-.btn:focus-visible,.nav-arrow:focus-visible,.cat:focus-visible,.btn-plus:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.btn:focus-visible,.theme-pill:focus-visible,.cat:focus-visible,.btn-plus:focus-visible{outline:2px solid #fff;outline-offset:3px}
 .btn:disabled{opacity:.65;cursor:wait}
 .btn-primary{background:linear-gradient(135deg,var(--terra),var(--orange));box-shadow:0 10px 26px rgba(195,61,22,.4)}
 .btn-primary:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 16px 34px rgba(221,81,23,.55)}
@@ -111,6 +117,7 @@ input:focus{border-color:var(--orange);box-shadow:0 0 0 4px rgba(221,81,23,.22);
 @keyframes rip{to{transform:scale(4);opacity:0}}
 
 .actions{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:26px;flex-wrap:wrap}
+.wizard.wide .actions{margin-top:16px}
 .hint{font-size:.8rem;color:var(--clay)}
 kbd{background:rgba(205,116,87,.2);border:1px solid var(--line);border-radius:6px;padding:2px 7px;font-size:.74rem;font-family:ui-monospace,monospace}
 .error{color:#ffa992;font-size:.86rem;font-weight:600;min-height:22px;margin-top:6px}
@@ -155,22 +162,39 @@ kbd{background:rgba(205,116,87,.2);border:1px solid var(--line);border-radius:6p
 @keyframes chipOut{to{opacity:0;transform:scale(.4)}}
 .empty{color:rgba(227,184,170,.6);font-size:.9rem;align-self:center}
 
-/* ---------- templates (live iframe showcase) ---------- */
-.carousel{display:flex;align-items:center;gap:14px}
-.nav-arrow{width:48px;height:48px;border-radius:50%;flex-shrink:0;border:1px solid var(--clay);background:var(--rust);color:#fff;font-size:1.2rem;cursor:pointer;transition:transform .25s var(--ease),background .25s}
-.nav-arrow:hover{background:var(--orange);transform:scale(1.12)}
-.viewport{flex:1;min-width:0;border-radius:20px;border:1px solid var(--line);background:#0b0709;overflow:hidden;box-shadow:0 20px 50px rgba(0,0,0,.45)}
-.browser{display:flex;align-items:center;gap:7px;padding:10px 14px;background:#2b0b07;border-bottom:1px solid var(--line)}
-.browser i{width:10px;height:10px;border-radius:50%;background:var(--clay);opacity:.6;flex-shrink:0}
-.url{margin-left:8px;flex:1;font-size:.76rem;color:var(--muted);background:rgba(0,0,0,.35);padding:4px 12px;border-radius:7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* ---------- templates (max visibility showcase) ---------- */
+#step-5 h1{font-size:clamp(1.3rem,3.2vw,1.65rem);margin-bottom:12px}
+.viewport{
+  width:100%;border-radius:18px;border:1px solid var(--line);
+  background:#0b0709;overflow:hidden;box-shadow:0 20px 50px rgba(0,0,0,.45);
+}
+.theme-bar{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:10px 12px;background:#240805;border-bottom:1px solid var(--line);
+}
+.theme-switcher{
+  display:flex;align-items:center;gap:6px;overflow-x:auto;scrollbar-width:none;
+  -webkit-overflow-scrolling:touch;
+}
+.theme-switcher::-webkit-scrollbar{display:none}
+.theme-pill{
+  flex:0 0 auto;padding:7px 14px;border-radius:99px;border:1px solid var(--line);
+  background:rgba(205,116,87,.12);color:var(--muted);font:inherit;font-size:.8rem;font-weight:700;
+  cursor:pointer;transition:all .22s var(--ease);white-space:nowrap;
+}
+.theme-pill:hover{background:rgba(205,116,87,.24);color:#fff}
+.theme-pill.on{
+  background:linear-gradient(135deg,var(--terra),var(--orange));
+  border-color:#fff;color:#fff;box-shadow:0 4px 14px rgba(221,81,23,.4);
+}
 .open-live{
-  font-size:.74rem;font-weight:700;color:#fff;text-decoration:none;
-  background:rgba(221,81,23,.32);border:1px solid var(--clay);
-  padding:4px 10px;border-radius:7px;white-space:nowrap;flex-shrink:0;
+  font-size:.75rem;font-weight:700;color:#fff;text-decoration:none;
+  background:rgba(221,81,23,.28);border:1px solid var(--clay);
+  padding:7px 11px;border-radius:99px;white-space:nowrap;flex-shrink:0;
   transition:background .2s;
 }
 .open-live:hover{background:var(--orange)}
-.frame-wrap{position:relative;width:100%;height:420px;background:#090605;overflow:hidden}
+.frame-wrap{position:relative;width:100%;height:70vh;min-height:500px;background:#090605;overflow:hidden}
 .frame-wrap iframe{width:100%;height:100%;border:0;display:block;background:#0b0709}
 .frame-loader{
   position:absolute;inset:0;display:flex;flex-direction:column;gap:8px;align-items:center;justify-content:center;
@@ -183,16 +207,6 @@ kbd{background:rgba(205,116,87,.2);border:1px solid var(--line);border-radius:6p
   margin-top:4px;padding:7px 14px;border-radius:8px;border:1px solid var(--clay);
   background:var(--rust);color:#fff;font:inherit;font-size:.78rem;font-weight:700;cursor:pointer;
 }
-.tpl-meta{
-  display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;
-  padding:12px 16px;background:rgba(20,5,3,.9);border-top:1px solid var(--line);
-}
-.tpl-meta strong{font-family:Fraunces,Georgia,serif;font-size:1.05rem;color:#fff}
-.tpl-meta span{font-size:.82rem;color:var(--muted);display:block;margin-top:2px}
-.tpl-count{font-size:.75rem;font-weight:700;padding:4px 11px;border-radius:99px;background:rgba(221,81,23,.24);border:1px solid var(--line);color:#fff;white-space:nowrap}
-.dots{display:flex;justify-content:center;gap:8px;margin-top:16px}
-.dots span{width:8px;height:8px;border-radius:99px;background:rgba(205,116,87,.3);cursor:pointer;transition:all .4s var(--ease)}
-.dots span.on{width:26px;background:var(--orange)}
 
 /* ---------- done ---------- */
 .badge{display:inline-flex;align-items:center;gap:8px;font-size:.78rem;font-weight:700;color:#a8f0c6;background:rgba(34,139,87,.22);border:1px solid rgba(168,240,198,.3);padding:5px 12px;border-radius:99px;margin-bottom:16px}
@@ -209,9 +223,14 @@ kbd{background:rgba(205,116,87,.2);border:1px solid var(--line);border-radius:6p
 #confetti{position:fixed;inset:0;z-index:5;pointer-events:none}
 
 @media(max-width:620px){
-  .wizard{padding:24px 18px}.node small{display:none}.node{min-width:0}.dot{width:34px;height:34px}
-  .carousel{gap:6px}.nav-arrow{width:38px;height:38px}
-  .frame-wrap{height:380px}
+  body{padding:12px 8px}
+  .wizard{padding:22px 16px;border-radius:22px}
+  .wizard.wide{padding:14px 10px 14px;border-radius:18px}
+  .node small{display:none}.node{min-width:0}.dot{width:34px;height:34px}
+  .theme-bar{padding:8px}
+  .theme-pill{padding:6px 11px;font-size:.76rem}
+  .open-live{padding:6px 9px;font-size:.72rem}
+  .frame-wrap{height:72vh;min-height:480px}
   .hint{display:none}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
@@ -275,35 +294,21 @@ kbd{background:rgba(205,116,87,.2);border:1px solid var(--line);border-radius:6p
   </section>
 
   <section class="step" id="step-5">
-    <h1 class="stag" style="--i:0">Choose your website template</h1>
-    <p class="subtitle stag" style="--i:1">Use the arrows or your <kbd>←</kbd> <kbd>→</kbd> keys to interact with each live <span id="catPreviewLabel">storefront</span> template.</p>
-    <div class="carousel stag" style="--i:2">
-      <button type="button" class="nav-arrow" onclick="changeTemplate(-1)" aria-label="Previous template">←</button>
-      <div class="viewport">
-        <div class="browser">
-          <i></i><i></i><i></i>
-          <div class="url" id="tplUrl"></div>
-          <a class="open-live" id="tplExternal" target="_blank" rel="noopener">Full Preview ↗</a>
-        </div>
-        <div class="frame-wrap">
-          <iframe id="tplFrame" title="Live Storefront Template Preview" loading="eager"></iframe>
-          <div class="frame-loader show" id="frameLoader">
-            <div id="loaderText">Loading live template…</div>
-            <small id="loaderSub">Fetching storefront preview from GitHub Pages</small>
-            <button type="button" onclick="forceReloadFrame()">Reload Preview</button>
-          </div>
-        </div>
-        <div class="tpl-meta">
-          <div>
-            <strong id="tplTitle"></strong>
-            <span id="tplDesc"></span>
-          </div>
-          <span class="tpl-count" id="tplCount"></span>
+    <h1 class="stag" style="--i:0">Choose your <span id="catPreviewLabel">storefront</span> template</h1>
+    <div class="viewport stag" style="--i:1">
+      <div class="theme-bar">
+        <div class="theme-switcher" id="themeSwitcher" role="tablist" aria-label="Switch website theme"></div>
+        <a class="open-live" id="tplExternal" target="_blank" rel="noopener">Full ↗</a>
+      </div>
+      <div class="frame-wrap">
+        <iframe id="tplFrame" title="Live Storefront Template Preview" loading="eager"></iframe>
+        <div class="frame-loader show" id="frameLoader">
+          <div id="loaderText">Loading live template…</div>
+          <small id="loaderSub">Fetching storefront preview from GitHub Pages</small>
+          <button type="button" onclick="forceReloadFrame()">Reload Preview</button>
         </div>
       </div>
-      <button type="button" class="nav-arrow" onclick="changeTemplate(1)" aria-label="Next template">→</button>
     </div>
-    <div class="dots" id="carouselDots"></div>
     <div class="actions"><button class="btn btn-secondary" onclick="goToStep(4)">← Back</button><button class="btn btn-primary" id="finishBtn" onclick="finishSetup()">Select template &amp; finish ✓</button></div>
   </section>
 
@@ -338,11 +343,11 @@ const CATEGORIES = [
 
 const REPO_BASE_URL = "https://overlaygifts.github.io/echodemo/";
 const TEMPLATES = [
-  { file:"cho1.html", name:"The Velvet Atelier (Theme 1)", tagline:"Drifting multi-column gallery wall with velvet curtain reveal and WhatsApp list builder." },
-  { file:"cho2.html", name:"Spatial Bento Studio (Theme 2)", tagline:"Glassmorphic Bento grid with story-ring category filters and a floating selection dock." },
-  { file:"cho3.html", name:"The Orbital Atelier (Theme 3)", tagline:"Haute-horlogerie 3D orbital carousel with specular gold-foil sheen and iris reveal." },
-  { file:"cho4.html", name:"The Vertical Cinema (Theme 4)", tagline:"Full-screen vertical scroll-snap showcase with quick option chips and floating action rail." },
-  { file:"cho5.html", name:"The 3D Prism Vault (Theme 5)", tagline:"Interactive 3D rotating showcase cube with instant Vault Grid toggle." }
+  { file:"cho1.html", name:"The Velvet Atelier (Theme 1)", short:"Theme 1" },
+  { file:"cho2.html", name:"Spatial Bento Studio (Theme 2)", short:"Theme 2" },
+  { file:"cho3.html", name:"The Orbital Atelier (Theme 3)", short:"Theme 3" },
+  { file:"cho4.html", name:"The Vertical Cinema (Theme 4)", short:"Theme 4" },
+  { file:"cho5.html", name:"The 3D Prism Vault (Theme 5)", short:"Theme 5" }
 ];
 
 function getCategoryFolder(){
@@ -406,6 +411,7 @@ function goToStep(n){
   document.querySelectorAll(".step").forEach(s=>s.classList.remove("active","fwd","back"));
   const el=$("step-"+n); el.classList.add("active",dir);
   state.currentStep=n;
+  $("wizard").classList.toggle("wide", n===5);
   $("stepper").style.display = n<=5?"flex":"none";
   if(n<=5) renderStepper(n);
   if(n===1) $("customerName").focus();
@@ -500,11 +506,11 @@ function renderTemplate(){
   const loadKey = `${folder}/${t.file}`;
 
   $("catPreviewLabel").textContent = state.category || "storefront";
-  $("tplUrl").textContent = liveUrl;
   $("tplExternal").href = liveUrl;
-  $("tplTitle").textContent = `${state.category || "Storefront"} — ${t.name}`;
-  $("tplDesc").textContent = t.tagline;
-  $("tplCount").textContent = `Theme ${idx + 1} of ${TEMPLATES.length}`;
+
+  $("themeSwitcher").innerHTML = TEMPLATES.map((item, i) =>
+    `<button type="button" role="tab" aria-selected="${i === idx}" class="theme-pill ${i === idx ? "on" : ""}" onclick="selectTemplate(${i})">${esc(item.short)}</button>`
+  ).join("");
 
   if (tplFrame.dataset.loadedKey !== loadKey) {
     clearTimeout(loadTimer);
@@ -518,13 +524,9 @@ function renderTemplate(){
     });
     loadTimer = setTimeout(() => {
       $("loaderText").textContent = "Taking longer than expected or page not found";
-      $("loaderSub").textContent = `Verify ${folder}/${t.file} is published in echodemo, or open Full Preview ↗.`;
+      $("loaderSub").textContent = `Verify ${folder}/${t.file} is published in echodemo, or tap Full ↗.`;
     }, 6000);
   }
-
-  $("carouselDots").innerHTML = TEMPLATES.map((item, i) =>
-    `<span class="${i === idx ? "on" : ""}" title="${esc(item.name)}" onclick="selectTemplate(${i})"></span>`
-  ).join("");
 }
 
 /* ---------- finish ---------- */
