@@ -171,14 +171,18 @@ kbd{background:rgba(205,116,87,.2);border:1px solid var(--line);border-radius:6p
 }
 .open-live:hover{background:var(--orange)}
 .frame-wrap{position:relative;width:100%;height:420px;background:#090605;overflow:hidden}
-.frame-wrap iframe{width:100%;height:100%;border:0;display:block;transition:opacity .35s ease}
-.frame-wrap iframe.loading{opacity:.25}
+.frame-wrap iframe{width:100%;height:100%;border:0;display:block;background:#0b0709}
 .frame-loader{
-  position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;
-  font-size:.86rem;font-weight:600;color:var(--clay);letter-spacing:.04em;
-  opacity:0;transition:opacity .25s;
+  position:absolute;inset:0;display:flex;flex-direction:column;gap:8px;align-items:center;justify-content:center;
+  background:rgba(11,7,9,.82);font-size:.85rem;font-weight:600;color:var(--clay);letter-spacing:.03em;
+  opacity:0;pointer-events:none;transition:opacity .25s;text-align:center;padding:16px;
 }
-.frame-loader.show{opacity:1}
+.frame-loader.show{opacity:1;pointer-events:auto}
+.frame-loader small{color:var(--muted);font-weight:400;font-size:.78rem;max-width:340px}
+.frame-loader button{
+  margin-top:4px;padding:7px 14px;border-radius:8px;border:1px solid var(--clay);
+  background:var(--rust);color:#fff;font:inherit;font-size:.78rem;font-weight:700;cursor:pointer;
+}
 .tpl-meta{
   display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;
   padding:12px 16px;background:rgba(20,5,3,.9);border-top:1px solid var(--line);
@@ -282,8 +286,12 @@ kbd{background:rgba(205,116,87,.2);border:1px solid var(--line);border-radius:6p
           <a class="open-live" id="tplExternal" target="_blank" rel="noopener">Full Preview ↗</a>
         </div>
         <div class="frame-wrap">
-          <div class="frame-loader show" id="frameLoader">Loading live template…</div>
-          <iframe id="tplFrame" title="Live Storefront Template Preview" loading="lazy"></iframe>
+          <iframe id="tplFrame" title="Live Storefront Template Preview" loading="eager"></iframe>
+          <div class="frame-loader show" id="frameLoader">
+            <div id="loaderText">Loading live template…</div>
+            <small id="loaderSub">Fetching storefront preview from GitHub Pages</small>
+            <button type="button" onclick="forceReloadFrame()">Reload Preview</button>
+          </div>
         </div>
         <div class="tpl-meta">
           <div>
@@ -328,8 +336,7 @@ const CATEGORIES = [
   {name:"SAREE",icon:"🥻",folder:"SAREE"}
 ];
 
-/* GitHub Pages root for category folders (each contains cho1.html .. cho5.html) */
-const REPO_BASE_URL = "https://nishanthprabhu1.github.io/newweb/";
+const REPO_BASE_URL = "https://overlaygifts.github.io/echodemo/";
 const TEMPLATES = [
   { file:"cho1.html", name:"The Velvet Atelier (Theme 1)", tagline:"Drifting multi-column gallery wall with velvet curtain reveal and WhatsApp list builder." },
   { file:"cho2.html", name:"Spatial Bento Studio (Theme 2)", tagline:"Glassmorphic Bento grid with story-ring category filters and a floating selection dock." },
@@ -390,7 +397,6 @@ function selectCategory(name){
   state.category=name;
   document.querySelectorAll(".cat").forEach(el=>el.classList.toggle("sel",el.dataset.category===name));
   $("err-2").textContent="";
-  /* Reset loaded iframe key so switching category reloads the new folder's template */
   tplFrame.dataset.loadedKey = "";
 }
 
@@ -405,7 +411,7 @@ function goToStep(n){
   if(n===1) $("customerName").focus();
   if(n===3) $("gmailId").focus();
   if(n===4) {$("productInput").focus();renderProducts();}
-  if(n===5) renderTemplate();
+  if(n===5) requestAnimationFrame(()=>renderTemplate());
   if(n===6) burst();
   $("wizard").scrollIntoView({behavior:"smooth",block:"nearest"});
 }
@@ -467,10 +473,17 @@ function validateStep4(){
 
 /* ---------- live category-aware templates ---------- */
 const tplFrame = $("tplFrame"), frameLoader = $("frameLoader");
+let loadTimer = 0;
+
 tplFrame.addEventListener("load", () => {
-  tplFrame.classList.remove("loading");
+  clearTimeout(loadTimer);
   frameLoader.classList.remove("show");
 });
+
+function forceReloadFrame(){
+  tplFrame.dataset.loadedKey = "";
+  renderTemplate();
+}
 
 function selectTemplate(idx){
   state.templateIndex = (idx + TEMPLATES.length) % TEMPLATES.length;
@@ -487,17 +500,26 @@ function renderTemplate(){
   const loadKey = `${folder}/${t.file}`;
 
   $("catPreviewLabel").textContent = state.category || "storefront";
-  $("tplUrl").textContent = `${REPO_BASE_URL}${folder}/${t.file}`;
+  $("tplUrl").textContent = liveUrl;
   $("tplExternal").href = liveUrl;
   $("tplTitle").textContent = `${state.category || "Storefront"} — ${t.name}`;
   $("tplDesc").textContent = t.tagline;
   $("tplCount").textContent = `Theme ${idx + 1} of ${TEMPLATES.length}`;
 
   if (tplFrame.dataset.loadedKey !== loadKey) {
-    tplFrame.classList.add("loading");
+    clearTimeout(loadTimer);
+    $("loaderText").textContent = "Loading live template…";
+    $("loaderSub").textContent = `Connecting to overlaygifts.github.io/echodemo/${folder}/${t.file}`;
     frameLoader.classList.add("show");
-    tplFrame.src = liveUrl;
-    tplFrame.dataset.loadedKey = loadKey;
+    tplFrame.src = "about:blank";
+    requestAnimationFrame(() => {
+      tplFrame.src = liveUrl;
+      tplFrame.dataset.loadedKey = loadKey;
+    });
+    loadTimer = setTimeout(() => {
+      $("loaderText").textContent = "Taking longer than expected or page not found";
+      $("loaderSub").textContent = `Verify ${folder}/${t.file} is published in echodemo, or open Full Preview ↗.`;
+    }, 6000);
   }
 
   $("carouselDots").innerHTML = TEMPLATES.map((item, i) =>
@@ -519,7 +541,7 @@ async function finishSetup(){
 }
 
 /* ---------- keyboard ---------- */
-document.addEventListener("keydown",e=>{
+window.addEventListener("keydown",e=>{
   if(e.key==="Enter"){
     if(e.target.closest&&e.target.closest("button")) return;
     e.preventDefault();
